@@ -6,7 +6,7 @@
 
 The single line a phone battery says at 1% before the screen goes black:
 
-> I burned my last percent loading the map. You're still lost.
+> You snoozed me nine times. The tenth kills me.
 
 ## How it works
 
@@ -18,6 +18,27 @@ the write is byte-for-byte correct.
 ```sh
 python3 main.py
 ```
+
+## Candidates considered (v4)
+
+1. "The charger was in your bag the whole time. Goodbye."
+2. "You walked past the charger four times today. Four."
+3. "I lasted longer than your last relationship."
+4. "I dimmed myself so you'd notice. You turned the brightness back up."
+5. "You snoozed me nine times. The tenth kills me." ← submitted (v4)
+
+Candidate 5 won: a brand-new angle — the battery dies by alarm snooze,
+not by charger, map or voice assistant. Everyone has snoozed an alarm
+into a dead phone, so it is painfully true; the snooze count is the
+concrete detail; the owner is blamed directly; "the tenth kills me"
+turns the snooze itself into the murder weapon — a punchline a reader
+wants to say out loud. At 45 characters it is short enough that a
+battery could plausibly have said it.
+
+v3 ("I burned my last percent loading the map. You're still lost.")
+ranked 393/2390 in round 2 (score 550,617), still outside the
+winner-takes-all prize line, so v4 is a completely new concept rather
+than an iteration on the map angle.
 
 ## Candidates considered (v3)
 
