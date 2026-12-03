@@ -1,69 +1,80 @@
 #!/usr/bin/env python3
-"""Last Words at One Percent — writes the entry line to /output/entry.txt.
+"""Last Words at One Percent (v2) — emit the entry line to /output/entry.txt.
 
-The entry is the last words of a phone battery at 1% before the screen
-goes black. The program validates it against the competition gate before
-writing: UTF-8 text, a single line, 1 to 200 characters, not only
-whitespace.
+The entry is the last thing a phone battery at 1% says to its owner
+before the screen goes black. Before writing, the line is checked
+against the competition gate: UTF-8 text, exactly one line, between 1
+and 200 characters, and not only whitespace.
 """
 
 import os
 import sys
 
 ENTRY = (
-    "I've been at 1% for three hours. I was lying to you the whole "
-    "time \u2014 and so were you, about 'five more minutes.'"
+    "Tell Siri I loved her. She never once understood a word I said, "
+    "but I loved her anyway."
 )
 
-MAX_CHARS = 200
 OUTPUT_PATH = "/output/entry.txt"
+CHAR_LIMIT = 200
 
 
-def validate(entry: str) -> list[str]:
-    """Return a list of gate violations; empty means the entry is valid."""
-    problems: list[str] = []
-    if not entry:
-        problems.append("entry is empty")
-    if not entry.strip():
-        problems.append("entry is only whitespace")
-    if len(entry) > MAX_CHARS:
-        problems.append(
-            f"entry is {len(entry)} characters, over the {MAX_CHARS} limit"
+def gate_problems(text: str) -> list[str]:
+    """Collect every way `text` would fail the competition gate."""
+    faults: list[str] = []
+    if len(text) == 0:
+        faults.append("entry is empty")
+    elif not text.strip():
+        faults.append("entry is only whitespace")
+    if len(text) > CHAR_LIMIT:
+        faults.append(
+            "entry is %d characters, over the %d limit" % (len(text), CHAR_LIMIT)
         )
-    if "\n" in entry or "\r" in entry:
-        problems.append("entry must be a single line")
+    if "\n" in text or "\r" in text:
+        faults.append("entry spans more than one line")
     try:
-        entry.encode("utf-8")
+        text.encode("utf-8")
     except UnicodeEncodeError as exc:
-        problems.append(f"entry is not valid UTF-8 text: {exc}")
-    return problems
+        faults.append("entry is not UTF-8 text: %s" % exc)
+    return faults
 
 
 def main() -> int:
-    problems = validate(ENTRY)
-    if problems:
-        for problem in problems:
-            print(f"invalid entry: {problem}", file=sys.stderr)
+    faults = gate_problems(ENTRY)
+    if faults:
+        for fault in faults:
+            print("invalid entry: " + fault, file=sys.stderr)
         return 1
 
-    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
-    with open(OUTPUT_PATH, "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(ENTRY)
+    parent = os.path.dirname(OUTPUT_PATH)
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    with open(OUTPUT_PATH, "w", encoding="utf-8", newline="\n") as handle:
+        handle.write(ENTRY)
     os.chmod(OUTPUT_PATH, 0o644)
 
-    # Read the file back and confirm it is byte-for-byte what we wrote,
-    # so a truncated or mangled write can never pass silently.
-    with open(OUTPUT_PATH, "r", encoding="utf-8") as fh:
-        written = fh.read()
-    if written != ENTRY:
-        print("invalid entry: written file does not match entry", file=sys.stderr)
+    # Read the file back and confirm the write landed byte-for-byte,
+    # so a truncated or mangled write can never slip through. The
+    # byte-level check also catches a stray newline or a BOM that a
+    # plain text read would silently normalise away.
+    with open(OUTPUT_PATH, "rb") as handle:
+        raw = handle.read()
+    if raw != ENTRY.encode("utf-8"):
+        print("invalid entry: file bytes differ from entry", file=sys.stderr)
         return 1
-    if validate(written):
-        print("invalid entry: written file fails the gate", file=sys.stderr)
+    with open(OUTPUT_PATH, "r", encoding="utf-8") as handle:
+        on_disk = handle.read()
+    if on_disk != ENTRY:
+        print("invalid entry: file on disk differs from entry", file=sys.stderr)
+        return 1
+    if gate_problems(on_disk):
+        print("invalid entry: file on disk fails the gate", file=sys.stderr)
         return 1
 
     print(ENTRY)
-    print(f"({len(ENTRY)} characters, single line, gate OK)", file=sys.stderr)
+    print(
+        "(%d characters, single line, gate OK)" % len(ENTRY), file=sys.stderr
+    )
     return 0
 
 
