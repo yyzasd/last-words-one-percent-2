@@ -6,7 +6,7 @@
 
 The single line a phone battery says at 1% before the screen goes black:
 
-> Tell Siri I loved her. She never once understood a word I said, but I loved her anyway.
+> I burned my last percent loading the map. You're still lost.
 
 ## How it works
 
@@ -18,6 +18,22 @@ the write is byte-for-byte correct.
 ```sh
 python3 main.py
 ```
+
+## Candidates considered (v3)
+
+1. "Low Power Mode was my hospice, and you switched it off for one more TikTok. Remember me like this."
+2. "I burned my last percent loading the map. You're still lost." ← submitted (v3)
+3. "I burned my last percent on your boarding pass. You're at the wrong gate."
+
+Candidate 2 won: a selfless sacrifice (the battery spends its final
+percent loading the map) undercut by a petty punchline (the owner is
+still lost) — a fresh angle, specific to a dying phone, painfully true,
+and short enough (60 chars) that a battery could plausibly have said it.
+
+v2 ("Tell Siri I loved her...") was in round 2 (cutoff 2026-12-03
+18:15 CST); v1 ranked 1025/1797 in round 1, far outside the
+winner-takes-all prize line, so v3 is a completely new concept rather
+than an iteration on either earlier angle.
 
 ## Candidates considered (v2)
 
